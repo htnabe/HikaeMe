@@ -16,7 +16,7 @@
   "dependencies": {
     "@algolia/client-search": "^5.64.0",
     "@popperjs/core": "^2.11.8",
-    "algoliasearch": "^5.64.0",
+    "algoliasearch": "^5.65.0",
     "bootstrap": "^5.3.9",
     "instantsearch.js": "^4.123.0"
   },
