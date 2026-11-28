@@ -18,7 +18,7 @@
     "@popperjs/core": "^2.11.8",
     "algoliasearch": "^5.64.0",
     "bootstrap": "^5.3.9",
-    "instantsearch.js": "^4.123.0"
+    "instantsearch.js": "^4.123.1"
   },
   "devDependencies": {
     "@fullhuman/postcss-purgecss": "^9.1.0",
