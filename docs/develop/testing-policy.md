@@ -19,32 +19,33 @@ Do not run `npm run test:e2e` as part of local git hooks.
 
 ### Example Site Dependencies
 
-Keep the root `package.json` as the source of dependency declarations. After
-updating root dependencies, synchronize and install the example site's dependencies:
+Keep the root `package.json` as the source of dependency declarations. When
+`package.json` or `package-lock.json` is staged, Husky's **pre-commit** hook
+runs `npm run sync:example-deps`, checks dependency metadata, and stages the
+generated example site files. It stops if dependency files have unstaged
+changes, to avoid committing unintended changes. Sync failures also stop the
+commit.
+
+To synchronize manually:
 
 ```bash
 npm run sync:example-deps
 ```
 
-This runs `hugo mod npm pack` and `npm install` inside `exampleSite`. Commit the
-generated files under `exampleSite/packages/hugoautogen/` and
-`exampleSite/package-lock.json` together with the root dependency changes.
+This runs `hugo mod npm pack` and `npm install` inside `exampleSite`.
 The example site has its own lockfile; its complete resolved dependency tree does
 not have to be identical to the root's tree.
 
-Husky's **pre-push** hook runs `npm run check:example-deps` before unit tests.
-The check compares root dependency declarations with the root lockfile, the
-Hugo-generated workspace manifest, and the example site's lockfile workspace
-metadata. It stops the push if they differ and does not modify or stage files.
-It also rejects uncommitted dependency file changes so an uncommitted local fix
-cannot hide stale committed dependencies.
-It does not inspect installed `node_modules`; use the synchronization command to
-update the local installation. No dependency synchronization check runs on commit.
+The metadata check compares root dependency declarations with the root lockfile,
+the Hugo-generated workspace manifest, and the example site's lockfile workspace
+metadata. The pre-push hook runs unit tests without checking synchronization.
+Dependabot and other commits that bypass local hooks can leave the example site
+out of sync; synchronize it locally when needed.
 
 ## CI
 
-CI checks dependency synchronization and installs both the root and example site
-dependencies with `npm ci`. Test code and test runners remain at the repository
+CI installs both the root and example site dependencies with `npm ci` without
+checking synchronization. Test code and test runners remain at the repository
 root; Hugo builds and E2E tests use the example site and its local `node_modules`.
 Each workflow run resolves the latest stable Hugo release once and shares that
 version between the build and E2E jobs. It does not select prereleases.
