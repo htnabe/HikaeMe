@@ -1,3 +1,14 @@
+if ! git diff --cached --quiet -- package.json package-lock.json; then
+  if ! git diff --quiet -- package.json package-lock.json exampleSite/package.json exampleSite/package-lock.json exampleSite/packages/hugoautogen; then
+    echo "Stage or discard unstaged dependency file changes before committing."
+    exit 1
+  fi
+
+  npm run sync:example-deps || exit 1
+  npm run check:example-deps || exit 1
+  git add -- exampleSite/package-lock.json exampleSite/packages/hugoautogen/package.json exampleSite/packages/hugoautogen/hugo_packagemeta.json || exit 1
+fi
+
 npx lint-staged
 
 # Run tests related to staged files only (null-delimited to handle filenames with spaces/special chars)
