@@ -1,6 +1,10 @@
-mjx-container {
+mjx-container[display="true"] {
   overflow-x: auto;
   overflow-y: hidden;
   max-width: 100%;
-  min-width: 100% !important;
+}
+
+mjx-container[display="true"][width="full"] {
+  // MathJax sets an inline minimum width on full-width equations.
+  min-width: 0 !important;
 }

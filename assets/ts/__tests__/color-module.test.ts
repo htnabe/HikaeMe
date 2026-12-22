@@ -74,14 +74,14 @@ describe("setTheme", () => {
     fakeDoc = document.implementation.createHTMLDocument();
   });
 
-  it("sets data-bs-theme to 'light' on the html element", () => {
+  it("sets data-theme to 'light' on the html element", () => {
     setTheme("light", fakeDoc);
-    expect(fakeDoc.documentElement.getAttribute("data-bs-theme")).toBe("light");
+    expect(fakeDoc.documentElement.getAttribute("data-theme")).toBe("light");
   });
 
-  it("sets data-bs-theme to 'dark' on the html element", () => {
+  it("sets data-theme to 'dark' on the html element", () => {
     setTheme("dark", fakeDoc);
-    expect(fakeDoc.documentElement.getAttribute("data-bs-theme")).toBe("dark");
+    expect(fakeDoc.documentElement.getAttribute("data-theme")).toBe("dark");
   });
 });
 
@@ -137,6 +137,6 @@ describe("handleThemeChange", () => {
 
   it("applies the theme to the document", () => {
     handleThemeChange("light", fakeDoc);
-    expect(fakeDoc.documentElement.getAttribute("data-bs-theme")).toBe("light");
+    expect(fakeDoc.documentElement.getAttribute("data-theme")).toBe("light");
   });
 });

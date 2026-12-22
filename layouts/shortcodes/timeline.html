@@ -4,35 +4,36 @@
     <div class="timeline-container">
       {{ range $item := $career }}
         <div class="timeline-item">
-          <div class="timeline-content card shadow-sm">
-            <div class="card-body">
-              <span class="timeline-year badge bg-primary">{{ $item.year }}</span>
-              {{ if $item.events }}
-                <ul class="timeline-events list-unstyled mt-2 mb-0">
-                  {{ range $event := $item.events }}
-                    <li class="timeline-event mb-2">
-                      <h4 class="timeline-title card-title mt-2 mb-0">
-                        {{ $event.title }}
-                      </h4>
-                      {{ if $event.description }}
-                        <p class="timeline-description text-muted mt-2 mb-0">
-                          {{ $event.description | markdownify }}
-                        </p>
-                      {{ end }}
-                    </li>
-                  {{ end }}
-                </ul>
-              {{ else }}
-                <h4 class="timeline-title card-title mt-2 mb-0">
-                  {{ $item.title }}
-                </h4>
-                {{ if $item.description }}
-                  <p class="timeline-description text-muted mt-2 mb-0">
-                    {{ $item.description | markdownify }}
-                  </p>
+          <div class="timeline-content rounded-lg bg-canvas p-4 shadow-sm">
+            <span
+              class="timeline-year inline-block rounded bg-accent px-2 py-1 text-sm font-bold text-on-accent"
+              >{{ $item.year }}</span
+            >
+            {{ if $item.events }}
+              <ul class="timeline-events mt-2 list-none">
+                {{ range $event := $item.events }}
+                  <li class="timeline-event mb-2">
+                    <h4 class="timeline-title font-semibold">
+                      {{ $event.title }}
+                    </h4>
+                    {{ if $event.description }}
+                      <p class="timeline-description text-muted">
+                        {{ $event.description | markdownify }}
+                      </p>
+                    {{ end }}
+                  </li>
                 {{ end }}
+              </ul>
+            {{ else }}
+              <h4 class="timeline-title font-semibold">
+                {{ $item.title }}
+              </h4>
+              {{ if $item.description }}
+                <p class="timeline-description text-muted">
+                  {{ $item.description | markdownify }}
+                </p>
               {{ end }}
-            </div>
+            {{ end }}
           </div>
         </div>
       {{ end }}

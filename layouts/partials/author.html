@@ -1,24 +1,24 @@
 {{ with .Site.Params.author }}
   {{- $authorAlt := .name | default "author profile image" -}}
-  <section class="sidebar mb-3 pt-2 pt-1">
-    <header class="px-2 pt-2 pb-3 m-auto text-start fw-bold">
+  <section class="sidebar mb-3 pt-2">
+    <header class="mx-auto px-2 pt-2 pb-3 text-start font-bold">
       {{ T "sidebar.author" }}
     </header>
     <div class="author p-2 text-center">
       {{ with .thumbnailUrl }}
         {{- $authorThumbURL := partial "image-url.html" (dict "site" $.Site "url" . "width" 256) -}}
         <img
-          class="author-thumb mt-0 mx-auto mb-3 rounded-circle"
+          class="mx-auto mb-3 size-24 rounded-full object-cover"
           src="{{ $authorThumbURL }}"
           alt="{{ $authorAlt }}"
         />
       {{ end }}
-      <div class="mb-2 fw-semibold fs-5">{{ .name }}</div>
-      <div class="row justify-content-center mb-2">
+      <div class="mb-2 text-lg font-semibold">{{ .name }}</div>
+      <div class="mb-2 flex flex-wrap justify-center gap-3">
         {{ range $data := .sns }}
-          <div class="col-2">
+          <div>
             <a
-              class="text-center d-inline rounded-1 text-muted"
+              class="rounded text-muted hover:text-accent"
               href="{{ $data.Url }}"
               rel="noopener nofollow"
               target="_blank"
@@ -29,7 +29,7 @@
         {{ end }}
       </div>
 
-      <div class="author-description text-start">
+      <div class="text-start text-[0.9rem]">
         {{ .comment | safeHTML }}
       </div>
     </div>

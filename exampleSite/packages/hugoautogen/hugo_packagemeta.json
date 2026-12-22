@@ -1,27 +1,21 @@
 {
-  "sum": "fe91a958d4f188f8",
+  "sum": "d064b71df0707491",
   "dependencySources": {
     "dependencies": {
       "@algolia/client-search": "../../../HikaeMe",
-      "@popperjs/core": "../../../HikaeMe",
       "algoliasearch": "../../../HikaeMe",
-      "bootstrap": "../../../HikaeMe",
       "instantsearch.js": "../../../HikaeMe"
     },
     "devDependencies": {
-      "@fullhuman/postcss-purgecss": "../../../HikaeMe",
       "@htnabe/prettier-plugin-go-template": "../../../HikaeMe",
       "@htnabe/prettier-plugin-hugo-post": "../../../HikaeMe",
       "@playwright/test": "../../../HikaeMe",
-      "@types/bootstrap": "../../../HikaeMe",
+      "@tailwindcss/cli": "../../../HikaeMe",
       "@types/node": "../../../HikaeMe",
-      "autoprefixer": "../../../HikaeMe",
       "husky": "../../../HikaeMe",
       "jsdom": "../../../HikaeMe",
       "lint-staged": "../../../HikaeMe",
       "npm-check-updates": "../../../HikaeMe",
-      "postcss": "../../../HikaeMe",
-      "postcss-cli": "../../../HikaeMe",
       "prettier": "../../../HikaeMe",
       "vitest": "../../../HikaeMe"
     }

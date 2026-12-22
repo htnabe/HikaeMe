@@ -12,7 +12,7 @@ test.describe("Navigation", () => {
 
   test("clicking the navbar brand navigates to the home page", async ({ page }) => {
     await page.goto("/about");
-    await page.locator(".navbar-brand").click();
+    await page.getByTestId("site-brand").click();
     await expect(page).toHaveURL("/");
   });
 
@@ -30,7 +30,7 @@ test.describe("Navigation", () => {
     await page.locator("article.li a").first().click();
     const article = page.locator("article");
     await expect(article.locator("h1")).toBeVisible();
-    await expect(article.locator(".card-body")).toBeVisible();
+    await expect(article.locator(".article-content")).toBeVisible();
     await expect(article.locator("footer.article-footer")).toBeVisible();
   });
 
@@ -102,69 +102,128 @@ test.describe("Navigation", () => {
     await expect(page).toHaveURL(/\/zh-cn\/about\/?$/);
   });
 
+  test("Escape closes the language switcher and restores focus", async ({ page }) => {
+    await page.goto("/about/");
+    const toggle = page.getByTestId("language-switcher-toggle");
+    const option = page.getByTestId("language-option-en");
+    await toggle.click();
+    await option.focus();
+    await page.keyboard.press("Escape");
+    await expect(option).toBeHidden();
+    await expect(toggle).toBeFocused();
+  });
+
+  test("search renders results and keeps the configured article URL", async ({ page }) => {
+    await page.route(/\/1\/indexes\/\*\/queries/, (route) =>
+      route.fulfill({
+        json: {
+          results: [
+            {
+              hits: [
+                {
+                  objectID: "test-article",
+                  title: "Tailwind article",
+                  date: "2026-01-01",
+                  permalink: "/about/",
+                  _highlightResult: { title: { value: "Tailwind article", matchLevel: "full" } },
+                },
+              ],
+              nbHits: 1,
+              nbPages: 1,
+              page: 0,
+              hitsPerPage: 5,
+              query: "Tailwind",
+              params: "query=Tailwind",
+              processingTimeMS: 1,
+            },
+          ],
+        },
+      })
+    );
+    await page.goto("/");
+    await page.locator('[aria-controls="globalSearchModal"]').click();
+    const dialog = page.locator("#globalSearchModal");
+    await dialog.locator("#searchbox input").fill("Tailwind");
+    await expect(dialog.getByText("Tailwind article")).toBeVisible();
+    await expect(dialog.locator('#hits a[href="/about/"]')).toBeVisible();
+  });
+
+  test("search input and attribution follow light and dark mode", async ({ page }) => {
+    await page.emulateMedia({ colorScheme: "light" });
+    await page.goto("/");
+    await page.locator('[aria-controls="globalSearchModal"]').click();
+    const input = page.locator("#searchbox input");
+    const startBackground = await input.evaluate(
+      (element) => getComputedStyle(element).backgroundColor
+    );
+    const lightLogo = page.locator("#powered-by-algolia-light svg");
+    const darkLogo = page.locator("#powered-by-algolia-dark svg");
+    await expect(lightLogo).toBeVisible();
+    await expect(darkLogo).toBeHidden();
+
+    await page.emulateMedia({ colorScheme: "dark" });
+    await expect(input).not.toHaveCSS("background-color", startBackground);
+    await expect(darkLogo).toBeVisible();
+    await expect(lightLogo).toBeHidden();
+  });
+
   test.describe("Mobile navigation", () => {
     test.use({ viewport: { width: 390, height: 844 } });
 
     test("drawer shows backdrop and closes via button and backdrop tap", async ({ page }) => {
       await page.goto("/");
 
-      const drawerToggle = page.locator("button.navbar-toggler");
-      const drawer = page.locator("#navbarOffcanvas");
+      const drawerToggle = page.getByRole("button", { name: "Toggle navigation" });
+      const drawer = page.locator("#navigation-drawer");
 
       await expect(drawerToggle).toBeVisible();
       await drawerToggle.click();
-      await expect(drawer).toHaveClass(/show/);
-
-      let backdrop = page.locator(".offcanvas-backdrop");
-      await expect(backdrop).toBeVisible();
-
-      await drawer.locator("button.btn-close").click();
-      await expect(drawer).not.toHaveClass(/show/);
-      await expect(page.locator(".offcanvas-backdrop")).toHaveCount(0);
+      await expect(drawer).toBeVisible();
+      await expect(page.locator("html")).toHaveCSS("overflow", "hidden");
+      const close = drawer.getByRole("button", { name: "Close" });
+      await expect(close).toBeFocused();
+      await close.click();
+      await expect(drawer).toBeHidden();
+      await expect(drawerToggle).toBeFocused();
 
       await drawerToggle.click();
-      await expect(drawer).toHaveClass(/show/);
-
-      backdrop = page.locator(".offcanvas-backdrop");
-      await expect(backdrop).toBeVisible();
-      await backdrop.click();
-
-      await expect(drawer).not.toHaveClass(/show/);
-      await expect(page.locator(".offcanvas-backdrop")).toHaveCount(0);
+      const bounds = await drawer.boundingBox();
+      expect(bounds?.x).toBeGreaterThan(0);
+      await page.mouse.click(4, 100);
+      await expect(drawer).toBeHidden();
+      await expect(drawerToggle).toBeFocused();
     });
 
-    test("search from open drawer prioritizes modal or closes drawer", async ({ page }) => {
+    test("search closes the drawer and restores focus to its trigger on Escape", async ({
+      page,
+    }) => {
       await page.goto("/");
 
-      const drawerToggle = page.locator("button.navbar-toggler");
-      await expect(drawerToggle).toBeVisible();
+      const drawerToggle = page.getByRole("button", { name: "Toggle navigation" });
       await drawerToggle.click();
 
-      const drawer = page.locator("#navbarOffcanvas");
-      await expect(drawer).toHaveClass(/show/);
+      const drawer = page.locator("#navigation-drawer");
+      await expect(drawer).toBeVisible();
 
-      const searchTrigger = drawer.locator('[data-bs-target="#globalSearchModal"]');
-      await expect(searchTrigger).toHaveCount(1);
+      const searchTrigger = drawer.locator('[aria-controls="globalSearchModal"]');
       await searchTrigger.click();
-      // await searchTrigger.evaluate((element) => {
-      //   (element as HTMLElement).click();
-      // });
-
       const searchModal = page.locator("#globalSearchModal");
       await expect(searchModal).toBeVisible();
-      await expect(searchModal.locator("#searchbox")).toBeVisible();
-
-      const drawerStillOpen = await drawer.evaluate((element) =>
-        element.classList.contains("show")
-      );
-
-      if (!drawerStillOpen) {
-        await expect(drawer).not.toHaveClass(/show/);
-        return;
-      }
+      await expect(drawer).toBeHidden();
+      await expect(searchModal.locator("#searchbox input")).toBeFocused();
 
       await page.keyboard.press("Escape");
-      await expect(drawer).not.toHaveClass(/show/);
+      await expect(searchModal).toBeHidden();
+      await expect(drawerToggle).toBeFocused();
+    });
+
+    test("resizing an open drawer moves the same links to desktop navigation", async ({ page }) => {
+      await page.goto("/");
+      await page.getByRole("button", { name: "Toggle navigation" }).click();
+      await expect(page.locator("#navigation-drawer #navigation-links")).toBeVisible();
+      await page.setViewportSize({ width: 992, height: 844 });
+      await expect(page.locator("#navigation-drawer")).toBeHidden();
+      await expect(page.locator("#desktop-navigation #navigation-links")).toBeVisible();
     });
   });
 });

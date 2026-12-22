@@ -7,7 +7,7 @@
 {{ define "main" }}
   {{ if not .IsHome }}
     <header class="page-title py-5 px-0 text-center">
-      <h3>{{ .Title }}</h3>
+      <h1 class="text-2xl font-semibold">{{ .Title }}</h1>
     </header>
   {{ end }}
 
@@ -18,46 +18,40 @@
   {{ range $index, $page := $paginator.Pages }}
     {{- $thumbnail := $page.Params.thumbnail | default .Site.Params.defaultThumbnailUrl -}}
     {{- $thumbnailURL := partial "image-url.html" (dict "site" .Site "url" $thumbnail "width" 640) -}}
-    <article class="li article-hover">
-      <a class="text-decoration-none" href="{{ .RelPermalink }}">
-        <div class="card mb-3 border-0 bg-body">
-          <div class="row g-0">
+    <article class="li">
+      <a class="block text-ink" href="{{ .RelPermalink }}">
+        <div class="mb-3 overflow-hidden rounded-xl bg-surface shadow-sm">
+          <div class="grid md:grid-cols-[1fr_2fr]">
             <img
-              class="col-md-4 thumb-sm-height rounded object-fit-cover"
+              class="h-[110px] w-full object-cover sm:h-[180px]"
               src="{{ $thumbnailURL }}"
               alt="{{ .Title }} thumbnail"
               {{ if ge $index 4 }}loading="lazy"{{ end }}
               {{ if le $index 3 }}fetchpriority="high"{{ end }}
             />
-            <div class="col-md-8">
-              <div class="card-body">
-                <h5 class="fs-5 fw-semibold">{{ .Title }}</h5>
-                <small class="text-body-secondary fw-medium mt-1">
-                  <div class="container m-0">
-                    <div class="row row-cols-auto">
-                      <div class="col px-0">
-                        <i class="bi bi-clock light mx-0" aria-hidden="true"></i>
-                        <time datetime="{{ .Date.Format " 2006-01-02T15:04:05JST" }}">
-                          {{ .Date.Format ( .Site.Params.dateformat | default "2006/01/02") }}
-                        </time>
-                      </div>
-                      <div class="col">
-                        {{ range .Params.categories }}
-                          <i class="bi bi-bookmark light mx-0" aria-hidden="true"></i>
-                          {{ . }}
-                        {{ end }}
-                      </div>
-                    </div>
-                  </div>
-                </small>
-                <p class="fs-6 omit-text d-none d-sm-block mt-2 mb-0">
-                  {{ $content := plainify .Content }}
-                  {{ if gt (len $content) 80 }}
-                    {{ $content = printf "%s…" (slicestr $content 0 80) }}
+            <div class="min-w-0 p-4">
+              <h2 class="text-lg font-semibold">{{ .Title }}</h2>
+              <div class="mt-1 flex flex-wrap gap-x-3 text-sm font-medium text-muted">
+                <span>
+                  <i class="bi bi-clock" aria-hidden="true"></i>
+                  <time datetime="{{ .Date.Format " 2006-01-02T15:04:05JST" }}">
+                    {{ .Date.Format ( .Site.Params.dateformat | default "2006/01/02") }}
+                  </time>
+                </span>
+                <span>
+                  {{ range .Params.categories }}
+                    <i class="bi bi-bookmark" aria-hidden="true"></i>
+                    {{ . }}
                   {{ end }}
-                  {{ $content | safeHTML }}
-                </p>
+                </span>
               </div>
+              <p class="mt-2 hidden text-base sm:block">
+                {{ $content := plainify .Content }}
+                {{ if gt (len $content) 80 }}
+                  {{ $content = printf "%s…" (slicestr $content 0 80) }}
+                {{ end }}
+                {{ $content | safeHTML }}
+              </p>
             </div>
           </div>
         </div>
@@ -67,17 +61,22 @@
 
   {{ if or (.Paginator.HasPrev) (.Paginator.HasNext) }}
     <nav aria-label="Page navigation">
-      <ul class="pagination justify-content-center">
+      <ul class="flex justify-center gap-2">
         {{ if .Paginator.HasPrev }}
-          <li class="page-item">
-            <a class="page-link border-end" href="{{ .Paginator.Prev.URL }}"
+          <li>
+            <a
+              class="block rounded-md bg-surface px-4 py-2 hover:bg-subtle"
+              href="{{ .Paginator.Prev.URL }}"
               >{{ T "pagination.prev" }}</a
             >
           </li>
         {{ end }}
         {{ if .Paginator.HasNext }}
-          <li class="page-item">
-            <a class="page-link border-top" href="{{ .Paginator.Next.URL }}" rel="next"
+          <li>
+            <a
+              class="block rounded-md bg-surface px-4 py-2 hover:bg-subtle"
+              href="{{ .Paginator.Next.URL }}"
+              rel="next"
               >{{ T "pagination.next" }}</a
             >
           </li>
