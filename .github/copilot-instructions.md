@@ -39,7 +39,7 @@ These instructions define how AI coding assistants should work in this repositor
 
 - Keep script/style loading order stable unless behavior requires change.
 - Avoid adding blocking scripts unless necessary.
-- Ensure compatibility with currently supported Bootstrap/Algolia setup.
+- Ensure compatibility with the current Tailwind CSS and Algolia setup.
 
 ## Dependency Update Policy
 

@@ -1,9 +1,9 @@
-<div class="card border-0">
+<div class="rounded-lg bg-surface py-2 shadow-sm">
   <a href="{{ .RelPermalink }}">
-    <div class="text-body px-4">
-      <p class="fs-6 pt-1 ">{{ .Title }}</p>
+    <div class="px-4 text-ink">
+      <p class="pt-1 text-base">{{ .Title }}</p>
       <ul class="facts p-0 my-2 mx-0">
-        <li class="d-inline me-3 text-muted">
+        <li class="me-3 inline text-muted">
           <i class="bi bi-clock me-1" aria-hidden="true"></i>
           <time datetime="{{ .Date.Format " 2006-01-02T15:04:05JST" }}"
             >{{ .Date.Format (

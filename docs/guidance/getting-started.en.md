@@ -33,13 +33,21 @@ gcc --version
 ## Versioning
 
 HikaeMe follows Go module semantic import versioning.
-Use `github.com/htnabe/HikaeMe/v2` for v2.x.x releases.
+Use `github.com/htnabe/HikaeMe/v3` for v3.x.x releases. The `/v2` path remains for v2.x.x.
 
 The HikaeMe repository's root `go.mod` declares:
 
 ```go
-module github.com/htnabe/HikaeMe/v2
+module github.com/htnabe/HikaeMe/v3
 ```
+
+## Upgrade from v2 to v3
+
+1. In `hugo.yaml` or `config/_default/module.yaml`, replace the `github.com/htnabe/HikaeMe/v2` import with `github.com/htnabe/HikaeMe/v3`. Update any theme replacement or version pin that still references v2.
+2. Apply the [module and Tailwind configuration below](#add-hikaeme-as-a-module-dependency). Append `^tailwindcss$` to your site's `security.exec.allow`; keep existing entries. Enable Hugo build stats and merge the stats mount and cache-buster rule into any existing settings so `hugo server` refreshes CSS when you change utility classes.
+3. Run the [dependency commands below](#download-theme-dependencies) from your site directory. `hugo mod npm pack` regenerates the npm dependency metadata for the imported theme, and `npm install` installs the Tailwind CLI. Include dev dependencies in your deployment's build stage.
+4. Replace Bootstrap classes and JavaScript behaviors in custom templates, shortcodes, and authored HTML. Bootstrap Sass and JavaScript are no longer bundled. Bootstrap Icons and the optional `assets/css/_custom.scss` still work; update any custom SCSS that imports or depends on Bootstrap Sass.
+5. Run `hugo mod tidy` to remove unused module requirements, then check `hugo --gc --minify` and `hugo server -D`.
 
 ## Setup Steps
 
@@ -66,15 +74,36 @@ Add the module import to your site configuration. For a single-file setup, edit 
 ```yaml
 module:
   imports:
-    - path: "github.com/htnabe/HikaeMe/v2"
+    - path: "github.com/htnabe/HikaeMe/v3"
+  mounts:
+    - source: assets
+      target: assets
+    - source: hugo_stats.json
+      target: assets/notwatching/hugo_stats.json
+      disableWatch: true
+build:
+  buildStats:
+    enable: true
+  cacheBusters:
+    - source: 'assets/notwatching/hugo_stats\.json'
+      target: css
+security:
+  exec:
+    allow:
+      - "^(dart-)?sass$"
+      - "^go$"
+      - "^git$"
+      - "^node$"
+      - "^postcss$"
+      - "^tailwindcss$"
 ```
 
-If you use a split configuration directory, place the same block in `config/_default/module.yaml`.
+For split configuration, place the contents under each top-level key in `config/_default/module.yaml`, `build.yaml`, and `security.yaml`, respectively. Merge these settings with existing mounts, cache-buster rules, and executable allowlist entries. Tailwind uses `hugo_stats.json` to generate utilities from rendered HTML. The mount with `disableWatch: true` and the cache-buster rule let `hugo server` regenerate CSS without watching the stats file itself; they are not browser or CDN cache settings.
 
 ### Download Theme Dependencies
 
 ```bash
-hugo mod get -u github.com/htnabe/HikaeMe/v2
+hugo mod get github.com/htnabe/HikaeMe/v3@v3.0.0
 hugo mod npm pack
 npm install
 ```
@@ -107,16 +136,14 @@ hugo server -D
 
 Open `http://localhost:1313` in your browser.
 
-## Minimal Configuration Example (`hugo.yaml`)
+## Basic Site Settings (`hugo.yaml`)
+
+Add these settings alongside the module and Tailwind configuration above.
 
 ```yaml
 title: "My Blog"
 baseURL: "https://example.com/"
 locale: "ja-JP"
-
-module:
-  imports:
-    - path: "github.com/htnabe/HikaeMe/v2"
 
 params:
   author: "Your Name"
@@ -127,7 +154,7 @@ This guide uses a single `hugo.yaml` for brevity. If you prefer to split your co
 
 ## Skill Set Chart
 
-Use the `skill-set-chart` shortcode to show skills as Bootstrap progress bars. Configure the data under `params.author.skills`, then place the shortcode in a content page such as your author page.
+Use the `skill-set-chart` shortcode to show skills as progress bars. Configure the data under `params.author.skills`, then place the shortcode in a content page such as your author page.
 
 ```yaml
 params:

@@ -1,139 +1,140 @@
-<div class="container-xl">
-  <nav class="navbar navbar-expand-lg">
-    <div class="container-fluid">
-      <a class="navbar-brand d-flex align-items-center" href="{{ .Site.Home.RelPermalink }}">
-        {{ with .Site.Params.logoImageUrl }}
-          <img
-            src="{{ . | absURL }}"
-            title="Site Logo"
-            height="30"
-            width="30"
-            class="img-fluid rounded d-inline"
-            alt="site-logo"
-          />
+<nav class="mx-auto flex max-w-site flex-wrap items-center justify-between gap-3 px-4 py-2">
+  <a
+    class="flex min-w-0 items-center gap-2 text-ink"
+    href="{{ .Site.Home.RelPermalink }}"
+    data-testid="site-brand"
+  >
+    {{ with .Site.Params.logoImageUrl }}
+      <img
+        src="{{ . | absURL }}"
+        title="Site Logo"
+        height="30"
+        width="30"
+        class="shrink-0 rounded"
+        alt="site-logo"
+      />
+    {{ end }}
+    <p class="text-xl font-extrabold" style="font-family: {{ .Site.Params.logoFontFamily }};">
+      {{ .Site.Title }}
+    </p>
+  </a>
+
+  <button
+    class="rounded-md border border-line px-3 py-2 lg:hidden"
+    type="button"
+    data-open-dialog="navigation-drawer"
+    aria-controls="navigation-drawer"
+    aria-haspopup="dialog"
+    aria-label="Toggle navigation"
+  >
+    <i class="bi bi-list text-xl" aria-hidden="true"></i>
+  </button>
+
+  <div id="desktop-navigation" class="hidden lg:block">
+    <ul id="navigation-links" class="flex flex-col gap-2 lg:flex-row lg:flex-wrap lg:items-center">
+      {{ with .Site.Menus.main }}
+        {{ range . }}
+          <li>
+            {{ if $.IsMenuCurrent .Menu . }}
+              <a
+                class="block px-2 py-1 font-semibold text-accent"
+                aria-current="page"
+                href="{{ .URL }}"
+              >
+                {{ .Name }}
+              </a>
+            {{ else }}
+              <a class="block px-2 py-1 font-semibold text-ink" href="{{ .URL }}">
+                {{ .Name }}
+              </a>
+            {{ end }}
+          </li>
         {{ end }}
-        <p
-          class="d-inline fs-2 m-0 ms-1 fw-bolder"
-          style="font-family: {{ .Site.Params.logoFontFamily }};"
-        >
-          {{ .Site.Title }}
-        </p>
-      </a>
+      {{ end }}
 
-      <button
-        class="navbar-toggler"
-        type="button"
-        data-bs-toggle="offcanvas"
-        data-bs-target="#navbarOffcanvas"
-        aria-controls="navbarOffcanvas"
-        aria-label="Toggle navigation"
-      >
-        <span class="navbar-toggler-icon"></span>
-      </button>
-
-      <div
-        class="offcanvas offcanvas-end offcanvas-lg"
-        tabindex="-1"
-        id="navbarOffcanvas"
-        aria-labelledby="navbarOffcanvasLabel"
-      >
-        <div class="offcanvas-header d-lg-none">
-          <h5 class="offcanvas-title" id="navbarOffcanvasLabel">
-            {{ .Site.Title }}
-          </h5>
-          <button
-            type="button"
-            class="btn-close"
-            data-bs-dismiss="offcanvas"
-            aria-label="Close"
-          ></button>
-        </div>
-
-        <div class="offcanvas-body">
-          <ul class="navbar-nav ms-auto d-flex align-items-lg-center">
-            {{ with .Site.Menus.main }}
-              {{ range . }}
-                <li class="nav-item px-1">
-                  {{ if $.IsMenuCurrent .Menu . }}
-                    <a class="nav-link hover-with-ul active" aria-current="page" href="{{ .URL }}">
-                      <span class="fs-6 m-0 fw-semibold">{{ .Name }}</span>
-                    </a>
-                  {{ else }}
-                    <a class="nav-link hover-with-ul" href="{{ .URL }}">
-                      <span class="fs-6 m-0 fw-semibold">{{ .Name }}</span>
-                    </a>
+      {{ $allLanguages := .Site.Home.AllTranslations }}
+      {{ if gt (len $allLanguages) 1 }}
+        <li>
+          <details class="relative" data-language-switcher>
+            <summary
+              class="flex cursor-pointer list-none items-center gap-2 px-2 py-1 font-semibold"
+              aria-label="{{ T "header.languageSwitch.ariaLabel" }}"
+              data-testid="language-switcher-toggle"
+            >
+              <i class="bi bi-translate" aria-hidden="true"></i>
+              {{ .Site.Language.Label | default .Site.Language.Lang }}
+              <i class="bi bi-chevron-down text-xs" aria-hidden="true"></i>
+            </summary>
+            <ul
+              class="z-10 min-w-max rounded-md border border-line bg-surface p-1 shadow-lg lg:absolute lg:end-0"
+              data-testid="language-switcher-menu"
+            >
+              {{ $currentPage := . }}
+              {{ range $langHome := $allLanguages }}
+                {{ $targetURL := $langHome.RelPermalink }}
+                {{ range $translation := $currentPage.AllTranslations }}
+                  {{ if eq $translation.Language.Lang $langHome.Language.Lang }}
+                    {{ $targetURL = $translation.RelPermalink }}
                   {{ end }}
+                {{ end }}
+                <li>
+                  <a
+                    class="block rounded px-3 py-2 text-ink hover:bg-subtle{{ if eq $langHome.Language.Lang $.Site.Language.Lang }}
+                      bg-subtle font-semibold
+                    {{ end }}"
+                    href="{{ $targetURL }}"
+                    hreflang="{{ $langHome.Language.Locale | default $langHome.Language.Lang }}"
+                    lang="{{ $langHome.Language.Locale | default $langHome.Language.Lang }}"
+                    data-testid="language-option-{{ $langHome.Language.Lang }}"
+                  >
+                    <span>
+                      {{ $langHome.Language.Label | default (upper $langHome.Language.Lang) }}
+                    </span>
+                  </a>
                 </li>
               {{ end }}
-            {{ end }}
+            </ul>
+          </details>
+        </li>
+      {{ end }}
+      {{ if .Site.Params.enableAlgolia }}
+        <li>
+          <button
+            type="button"
+            class="rounded-md px-2 py-1 hover:bg-subtle"
+            data-open-dialog="globalSearchModal"
+            aria-haspopup="dialog"
+            aria-controls="globalSearchModal"
+            aria-label="{{ T "search.ariaLabel" }}"
+          >
+            <i class="bi bi-search" aria-hidden="true"></i>
+          </button>
+        </li>
+      {{ end }}
+      <li>
+        {{ partial "color-toggle-button.html" }}
+      </li>
+    </ul>
+  </div>
 
-            {{ $allLanguages := .Site.Home.AllTranslations }}
-            {{ if gt (len $allLanguages) 1 }}
-              <li class="nav-item dropdown px-1">
-                <button
-                  class="nav-link dropdown-toggle hover-with-ul d-flex align-items-center border-0 bg-transparent"
-                  type="button"
-                  data-bs-toggle="dropdown"
-                  aria-expanded="false"
-                  aria-label="{{ T "header.languageSwitch.ariaLabel" }}"
-                  data-testid="language-switcher-toggle"
-                >
-                  <span class="fs-6 m-0 fw-semibold">
-                    <i class="bi bi-translate"></i>
-                    {{ .Site.Language.Label | default .Site.Language.Lang }}
-                  </span>
-                </button>
-                <ul
-                  class="dropdown-menu dropdown-menu-end"
-                  style="--bs-dropdown-min-width: 0;"
-                  data-testid="language-switcher-menu"
-                >
-                  {{ $currentPage := . }}
-                  {{ range $langHome := $allLanguages }}
-                    {{ $targetURL := $langHome.RelPermalink }}
-                    {{ range $translation := $currentPage.AllTranslations }}
-                      {{ if eq $translation.Language.Lang $langHome.Language.Lang }}
-                        {{ $targetURL = $translation.RelPermalink }}
-                      {{ end }}
-                    {{ end }}
-                    <li>
-                      <a
-                        class="dropdown-item d-flex align-items-center gap-2{{ if eq $langHome.Language.Lang $.Site.Language.Lang }}
-                          active
-                        {{ end }}"
-                        href="{{ $targetURL }}"
-                        hreflang="{{ $langHome.Language.Locale | default $langHome.Language.Lang }}"
-                        lang="{{ $langHome.Language.Locale | default $langHome.Language.Lang }}"
-                        data-testid="language-option-{{ $langHome.Language.Lang }}"
-                      >
-                        <span>
-                          {{ $langHome.Language.Label | default (upper $langHome.Language.Lang) }}
-                        </span>
-                      </a>
-                    </li>
-                  {{ end }}
-                </ul>
-              </li>
-            {{ end }}
-            {{ if .Site.Params.enableAlgolia }}
-              <li class="nav-item px-1">
-                <a
-                  href="#"
-                  class="nav-link"
-                  data-bs-toggle="modal"
-                  data-bs-target="#globalSearchModal"
-                  aria-label="{{ T "search.ariaLabel" }}"
-                >
-                  <i class="bi bi-search"></i>
-                </a>
-              </li>
-            {{ end }}
-            <li class="nav-item px-1">
-              {{ partial "color-toggle-button.html" }}
-            </li>
-          </ul>
-        </div>
-      </div>
+  <dialog
+    id="navigation-drawer"
+    class="fixed inset-y-0 start-auto end-0 m-0 max-h-none h-dvh w-full max-w-80 overflow-y-auto bg-surface p-4 text-ink shadow-xl"
+    aria-labelledby="navigation-drawer-label"
+  >
+    <div class="mb-4 flex items-center justify-between gap-3">
+      <p class="font-bold" id="navigation-drawer-label">{{ .Site.Title }}</p>
+      <form method="dialog">
+        <button
+          type="submit"
+          class="rounded-md px-3 py-2 hover:bg-subtle"
+          aria-label="Close"
+          autofocus
+        >
+          <i class="bi bi-x-lg" aria-hidden="true"></i>
+        </button>
+      </form>
     </div>
-  </nav>
-</div>
+    <div id="mobile-navigation"></div>
+  </dialog>
+</nav>

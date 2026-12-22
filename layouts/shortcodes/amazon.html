@@ -2,32 +2,30 @@
 {{- $asin := .Get "asin" -}}
 {{- $title := .Get "title" -}}
 {{- $alt := .Get "alt" | default $title | default "amazon product image" -}}
-<div class="card mb-3 border-0 bg-body-secondary shadow">
-  <div class="row g-0">
-    <div class="col-sm-3 d-flex align-items-center justify-content-center">
+<div class="mb-3 rounded-lg bg-canvas shadow-sm">
+  <div class="grid items-center sm:grid-cols-[1fr_3fr]">
+    <div class="flex justify-center p-3">
       <img
-        class="height-100px shadow-none rounded"
+        class="h-[100px] rounded shadow-none"
         src="https://images-na.ssl-images-amazon.com/images/P/{{ $asin }}.09.LZZZZZZZ.jpg"
         alt="{{ $alt }}"
         loading="lazy"
       />
     </div>
-    <div class="col-sm-9">
-      <div class="card-body">
-        <h5 class="card-title">
-          <a
-            href="https://www.amazon.co.jp/gp/product/{{ $asin }}/?tag={{ $affiliateId }}"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <i class="bi bi-box-arrow-up-right"></i>&nbsp;{{ $title }}
-          </a>
-        </h5>
-        <p class="card-text text-body-secondary">
-          <i class="bi bi-amazon"></i>
-          amazon.co.jp
-        </p>
-      </div>
+    <div class="p-4">
+      <h5 class="font-semibold">
+        <a
+          href="https://www.amazon.co.jp/gp/product/{{ $asin }}/?tag={{ $affiliateId }}"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          <i class="bi bi-box-arrow-up-right"></i>&nbsp;{{ $title }}
+        </a>
+      </h5>
+      <p class="text-muted">
+        <i class="bi bi-amazon"></i>
+        amazon.co.jp
+      </p>
     </div>
   </div>
 </div>

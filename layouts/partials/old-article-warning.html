@@ -9,7 +9,7 @@
 {{ end }}
 
 {{ if gt $yearsAgo 0 }}
-  <div class="alert alert-warning my-4">
+  <div class="my-4 rounded-lg bg-warning p-4 text-on-warning">
     <i class="bi bi-exclamation-square"></i>
     {{ T "oldArticle.warning" (dict "label" $displayText "years" $yearsAgo) }}
   </div>

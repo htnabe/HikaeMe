@@ -1,19 +1,22 @@
 {{ define "main" }}
   <section
-    class="container py-3 my-3 min-vh-100 d-flex justify-content-center align-items-center bg-body"
+    class="my-3 flex min-h-[65vh] items-center justify-center rounded-xl bg-surface px-4 py-8"
   >
     <div class="text-center">
-      <h2 class="d-flex justify-content-center align-items-center gap-2 mb-4">
-        <p class="display-1 fw-bold">4</p>
-        <i class="bi bi-exclamation-circle display-4"></i>
-        <p class="display-1 fw-bold">4</p>
-      </h2>
-      <h3 class="h2 mb-2">{{ T "error404.title" }}</h3>
+      <div
+        class="mb-4 flex items-center justify-center gap-2 text-6xl font-bold"
+        aria-hidden="true"
+      >
+        <span>4</span>
+        <i class="bi bi-exclamation-circle text-4xl"></i>
+        <span>4</span>
+      </div>
+      <h1 class="mb-2 text-2xl font-bold">{{ T "error404.title" }}</h1>
       <p class="mb-5">
         {{ T "error404.message" | safeHTML }}
       </p>
       <a
-        class="btn btn-secondary rounded-pill px-5 fs-6 m-0"
+        class="inline-block rounded-full bg-accent px-5 py-2 text-on-accent"
         href="{{ .Site.Home.RelPermalink }}"
         role="button"
         >{{ T "error404.backHome" }}</a

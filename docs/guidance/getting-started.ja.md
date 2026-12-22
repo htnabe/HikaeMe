@@ -33,13 +33,21 @@ gcc --version
 ## バージョニング
 
 HikaeMe は Go module のセマンティックインポートバージョニングに従います。
-v2.x.x では `github.com/htnabe/HikaeMe/v2` を使います。
+v3.x.x では `github.com/htnabe/HikaeMe/v3` を使います。`/v2` は v2.x.x 向けです。
 
 HikaeMe リポジトリ直下の `go.mod` は次のように宣言しています。
 
 ```go
-module github.com/htnabe/HikaeMe/v2
+module github.com/htnabe/HikaeMe/v3
 ```
+
+## v2 から v3 への移行
+
+1. `hugo.yaml` または `config/_default/module.yaml` のインポートを `github.com/htnabe/HikaeMe/v2` から `github.com/htnabe/HikaeMe/v3` に変更します。v2 を参照するテーマの置換設定やバージョン指定があれば、あわせて更新します。
+2. [下記のモジュールと Tailwind の設定](#hikaeme-をモジュール依存として追加)を適用します。サイトの `security.exec.allow` には既存の項目を残したまま `^tailwindcss$` を追加します。Hugo のビルド統計を有効にし、統計ファイルのマウントとキャッシュバスターのルールを既存の設定に追加します。これでユーティリティクラスの変更が `hugo server` の CSS に反映されます。
+3. サイトのディレクトリで[下記の依存関係取得コマンド](#依存関係を取得)を実行します。`hugo mod npm pack` で読み込んだテーマの npm 依存関係情報を再生成し、`npm install` で Tailwind CLI をインストールします。デプロイのビルド時にも開発依存関係をインストールしてください。
+4. 独自テンプレート・ショートコード・投稿内 HTML で使っている Bootstrap のクラスや JavaScript の挙動を置き換えます。Bootstrap の Sass と JavaScript は同梱されません。Bootstrap Icons と任意の `assets/css/_custom.scss` は引き続き使えますが、Bootstrap Sass を読み込む、またはそれに依存する独自 SCSS は更新してください。
+5. `hugo mod tidy` で不要になったモジュール依存を整理し、`hugo --gc --minify` と `hugo server -D` で確認します。
 
 ## セットアップ手順
 
@@ -66,15 +74,36 @@ hugo mod init github.com/yourusername/my-blog
 ```yaml
 module:
   imports:
-    - path: "github.com/htnabe/HikaeMe/v2"
+    - path: "github.com/htnabe/HikaeMe/v3"
+  mounts:
+    - source: assets
+      target: assets
+    - source: hugo_stats.json
+      target: assets/notwatching/hugo_stats.json
+      disableWatch: true
+build:
+  buildStats:
+    enable: true
+  cacheBusters:
+    - source: 'assets/notwatching/hugo_stats\.json'
+      target: css
+security:
+  exec:
+    allow:
+      - "^(dart-)?sass$"
+      - "^go$"
+      - "^git$"
+      - "^node$"
+      - "^postcss$"
+      - "^tailwindcss$"
 ```
 
-設定を分割している場合は、同じ内容を `config/_default/module.yaml` に配置してください。
+分割構成では、各トップレベルキーの中身をそれぞれ `config/_default/module.yaml`、`build.yaml`、`security.yaml` に配置します。既存のマウント設定、キャッシュバスターのルール、実行許可リストがあれば追記してください。Tailwind は `hugo_stats.json` を使い、生成された HTML に含まれるクラスからユーティリティ CSS を生成します。`disableWatch: true` のマウントとキャッシュバスターのルールは、統計ファイル自体を監視せずに `hugo server` で CSS を再生成するための設定です。ブラウザや CDN のキャッシュには影響しません。
 
 ### 依存関係を取得
 
 ```bash
-hugo mod get -u github.com/htnabe/HikaeMe/v2
+hugo mod get github.com/htnabe/HikaeMe/v3@v3.0.0
 hugo mod npm pack
 npm install
 ```
@@ -107,16 +136,14 @@ hugo server -D
 
 ブラウザで `http://localhost:1313` を開いて確認します。
 
-## 最小構成サンプル (`hugo.yaml`)
+## サイトの基本設定 (`hugo.yaml`)
+
+上記のモジュールと Tailwind の設定に、以下を追加します。
 
 ```yaml
 title: "My Blog"
 baseURL: "https://example.com/"
 locale: "ja-JP"
-
-module:
-  imports:
-    - path: "github.com/htnabe/HikaeMe/v2"
 
 params:
   author: "Your Name"
@@ -127,7 +154,7 @@ params:
 
 ## スキルセットチャート
 
-`skill-set-chart` shortcode を使うと、スキルを Bootstrap の progress bar として表示できます。データは `params.author.skills` に設定し、author ページなどの本文に shortcode を配置します。
+`skill-set-chart` shortcode を使うと、スキルをプログレスバーで表示できます。データは `params.author.skills` に設定し、author ページなどの本文に shortcode を配置します。
 
 ```yaml
 params:
