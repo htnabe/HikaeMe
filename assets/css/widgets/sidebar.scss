@@ -11,7 +11,7 @@ section {
       margin: 0.5rem 0px;
       width: 100px;
       display: block;
-      height: map.get(v.$line-heights, sm);
+      height: 2px;
       background-color: map.get(v.$colors, gray, extra-light);
       content: "";
     }

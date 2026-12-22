@@ -1,29 +1,29 @@
 <article class="card-wrapper mb-4 p-0">
-  <div class="card border-0">
+  <div class="overflow-hidden rounded-xl bg-surface shadow-sm">
     {{ $showThumb := .Page.Params.show_thumb_post | default true }}
     {{- $thumbnail := .Page.Params.thumbnail | default .Site.Params.defaultThumbnailUrl -}}
     {{- $thumbnailURL := partial "image-url.html" (dict "site" .Site "url" $thumbnail "width" 1200) -}}
     {{ if $showThumb }}
       <img
-        class="thumb height-20rem object-fit-cover"
+        class="h-48 w-full object-cover md:h-80"
         src="{{ $thumbnailURL }}"
         alt="{{ .Title }} thumbnail"
       />
     {{ end }}
-    <div class="card-body">
+    <div class="article-body py-5">
       <header class="article-header">
-        <h1 class="card-title fw-bold mt-2 mb-2">{{ .Title }}</h1>
-        <div class="container text-center summary-header m-1">
-          <div class="row row-cols-auto d-flex align-items-center">
-            <div class="col ps-0 me-2 text-muted">
-              <i class="mx-0 bi bi-clock fw-bold" aria-hidden="true"></i>
+        <h1 class="my-2 text-3xl font-bold">{{ .Title }}</h1>
+        <div class="summary-header my-1">
+          <div class="flex flex-wrap items-center gap-x-3 gap-y-1">
+            <div class="text-muted">
+              <i class="bi bi-clock font-bold" aria-hidden="true"></i>
               <time datetime="{{ .Date.Format " 2006-01-02T15:04:05JST" }}">
                 {{ .Date.Format ( .Site.Params.dateformat | default "2006/01/02") }}
               </time>
             </div>
 
             {{ if ne .Date .Lastmod }}
-              <div class="col ps-0 me-2 text-muted">
+              <div class="text-muted">
                 <i class="mx-0 bi bi-arrow-repeat" aria-hidden="true"></i>
                 <time datetime="{{ .Lastmod.Format " 2006-01-02T15:04:05JST" }}">
                   {{ .Lastmod.Format ( .Site.Params.dateformat | default "2006/01/02") }}
@@ -32,33 +32,29 @@
             {{ end }}
 
             {{ range .Params.categories }}
-              <div class="col ps-0 me-2">
+              <div>
                 <i class="mx-0 bi bi-bookmark" aria-hidden="true"></i>
                 {{ $categoryName := . }}
                 {{ $categoryLink := printf "categories/%s/" ($categoryName | urlize) | relLangURL }}
                 {{ with site.GetPage (printf "/categories/%s" ($categoryName | urlize)) }}
                   {{ $categoryLink = .RelPermalink }}
                 {{ end }}
-                <a href="{{ $categoryLink }}" class="fw-medium">{{ $categoryName }}</a>
+                <a href="{{ $categoryLink }}" class="font-medium">{{ $categoryName }}</a>
               </div>
             {{ end }}
           </div>
         </div>
-        <div class="container text-center summary-header mx-1 my-2">
-          <div class="row row-cols-auto">
-            {{ $colors := (slice "text-warning" "text-primary" "text-success" "text-info" "text-danger"
-              "text-secondary") | shuffle
-            }}
-            {{ range $index, $tag := .Params.tags }}
-              <div class="col ps-0">
-                {{ $colorClass := index $colors (mod $index (len $colors)) }}
-                <i class="mx-0 bi bi-hash {{ $colorClass }}" aria-hidden="true"></i>
+        <div class="summary-header my-2">
+          <div class="flex flex-wrap gap-2">
+            {{ range $tag := .Params.tags }}
+              <div>
+                <i class="bi bi-hash text-muted" aria-hidden="true"></i>
                 {{ $tagName := . }}
                 {{ $tagLink := printf "tags/%s/" ($tagName | urlize) | relLangURL }}
                 {{ with site.GetPage (printf "/tags/%s" ($tagName | urlize)) }}
                   {{ $tagLink = .RelPermalink }}
                 {{ end }}
-                <a href="{{ $tagLink }}" class="fw-medium">
+                <a href="{{ $tagLink }}" class="font-medium">
                   {{ $tagName }}
                 </a>
               </div>
@@ -69,16 +65,16 @@
       </header>
 
       {{ if .Params.toc }}
-        <div class="toc d-block d-lg-none">
+        <div class="toc lg:hidden">
           <p class="mb-0">{{ i18n "sidebar.toc" }}</p>
           {{ .TableOfContents }}
         </div>
       {{ end }}
 
 
-      <div>{{ .Content }}</div>
+      <div class="article-content">{{ .Content }}</div>
 
-      <footer class="article-footer row">
+      <footer class="article-footer pt-6">
         {{ partial "share.html" . }}
       </footer>
     </div>

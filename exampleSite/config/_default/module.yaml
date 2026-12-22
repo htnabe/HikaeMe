@@ -1,5 +1,12 @@
 imports:
-  - path: github.com/htnabe/HikaeMe/v2
+  - path: github.com/htnabe/HikaeMe/v3
+
+mounts:
+  - source: assets
+    target: assets
+  - source: hugo_stats.json
+    target: assets/notwatching/hugo_stats.json
+    disableWatch: true
 
 replacements:
-  - github.com/htnabe/HikaeMe/v2 -> ../../../HikaeMe
+  - github.com/htnabe/HikaeMe/v3 -> ../../../HikaeMe

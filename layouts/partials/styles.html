@@ -1,0 +1,22 @@
+{{ $tailwind := resources.Get "css/tailwind.css" | css.TailwindCSS (dict "minify" (not hugo.IsDevelopment)) }}
+{{ $files := slice (resources.Get "css/styles.scss") }}
+{{ with resources.Get "css/_custom.scss" }}
+  {{ $files = $files | append . }}
+{{ end }}
+{{ $options := dict "outputStyle" "compressed" "transpiler" "dartsass" "includePaths" (slice "node_modules") }}
+{{ $widgets := $files | resources.Concat "css/bundle.css" | toCSS $options }}
+
+{{ range slice $tailwind $widgets }}
+  {{ if hugo.IsDevelopment }}
+    <link rel="stylesheet" href="{{ .RelPermalink }}" />
+  {{ else }}
+    {{ with . | fingerprint }}
+      <link
+        rel="stylesheet"
+        href="{{ .RelPermalink }}"
+        integrity="{{ .Data.Integrity }}"
+        crossorigin="anonymous"
+      />
+    {{ end }}
+  {{ end }}
+{{ end }}

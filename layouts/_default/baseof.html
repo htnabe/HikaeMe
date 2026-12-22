@@ -22,35 +22,38 @@
 {{- "-->" | safeHTML -}}
 
 
-<html lang="{{ .Site.Language.Locale | default .Site.Language.Lang }}" data-bs-theme="auto">
+<html lang="{{ .Site.Language.Locale | default .Site.Language.Lang }}">
   <head>
     {{ partial "head.html" . }}
+    {{ with (templates.Defer (dict "key" "theme-styles")) }}
+      {{ partial "styles.html" . }}
+    {{ end }}
     {{ if templates.Exists "partials/custom-head.html" }}
       {{ partial "custom-head.html" . }}
     {{ end }}
   </head>
 
-  <body class="p-0 min-vh-100 bg-body-tertiary">
-    <header class="py-1 px-2 bg-body">
+  <body class="min-h-screen bg-canvas text-ink">
+    <header class="bg-surface">
       {{ partial "header.html" . }}
     </header>
 
-    <div class="container-xl">
-      <main class="px-0 py-3 m-auto">
-        <div class="row justify-content-md-center">
-          <div class="col-lg-9">
+    <div class="mx-auto max-w-site px-4">
+      <main class="py-4">
+        <div class="grid gap-6 lg:grid-cols-[minmax(0,3fr)_minmax(0,1fr)]">
+          <div class="min-w-0">
             {{ block "main" . }}{{ end }}
           </div>
-          <div class="col-lg-3">
+          <aside class="min-w-0">
             {{ if .Page.Params.authorSection | default false }}
               {{ partial "author.html" . }}
             {{ end }}
             {{ partial "categories.html" . }}
-            <div class="sticky mt-1 d-block top-0">
+            <div class="sticky top-0 mt-1">
               {{ partial "support-url.html" . }}
               {{ partial "sidebar-toc.html" . }}
             </div>
-          </div>
+          </aside>
         </div>
       </main>
     </div>
@@ -58,5 +61,11 @@
     {{ if .Site.Params.enableAlgolia }}
       {{ partial "search-modal.html" . }}
     {{ end }}
+    <div
+      id="skill-purpose-tooltip"
+      popover="manual"
+      aria-hidden="true"
+      class="pointer-events-none fixed inset-auto m-0 max-w-[min(20rem,calc(100vw-1rem))] rounded-md bg-ink px-3 py-2 text-sm text-surface shadow-lg"
+    ></div>
   </body>
 </html>

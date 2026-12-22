@@ -1,16 +1,34 @@
-<div class="btn-group py-2 px-2" role="group" aria-label="Theme toggle button group">
-  <input type="radio" class="btn-check" name="themeToggle" id="themeToggleSun" autocomplete="off" />
-  <label class="btn btn-outline-primary" for="themeToggleSun">
-    <i class="bi bi-sun-fill"></i>
+<div
+  class="inline-flex gap-1 rounded-full bg-subtle p-1"
+  role="group"
+  aria-label="Theme toggle button group"
+>
+  <input
+    type="radio"
+    class="peer/light sr-only"
+    name="themeToggle"
+    id="themeToggleSun"
+    autocomplete="off"
+    aria-label="Light theme"
+  />
+  <label
+    class="cursor-pointer rounded-full px-2 py-1 peer-checked/light:bg-accent peer-checked/light:text-on-accent peer-focus-visible/light:outline-2"
+    for="themeToggleSun"
+  >
+    <i class="bi bi-sun-fill" aria-hidden="true"></i>
   </label>
   <input
     type="radio"
-    class="btn-check"
+    class="peer/dark sr-only"
     name="themeToggle"
     id="themeToggleMoon"
     autocomplete="off"
+    aria-label="Dark theme"
   />
-  <label class="btn btn-outline-primary" for="themeToggleMoon">
-    <i class="bi bi-moon-fill"></i>
+  <label
+    class="cursor-pointer rounded-full px-2 py-1 peer-checked/dark:bg-accent peer-checked/dark:text-on-accent peer-focus-visible/dark:outline-2"
+    for="themeToggleMoon"
+  >
+    <i class="bi bi-moon-fill" aria-hidden="true"></i>
   </label>
 </div>

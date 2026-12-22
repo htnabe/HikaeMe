@@ -1,2 +1,5 @@
 buildStats:
   enable: true
+cacheBusters:
+  - source: 'assets/notwatching/hugo_stats\.json'
+    target: css

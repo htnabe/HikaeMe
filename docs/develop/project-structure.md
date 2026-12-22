@@ -11,7 +11,7 @@ Use it as the first reference when you need to understand where to add or modify
   - Hugo content archetypes (default front matter templates).
 - `assets/`
   - Source assets processed by Hugo Pipes.
-  - `css/`: SCSS sources for theme styles.
+  - `css/`: Tailwind CSS entry point and SCSS sources for theme styles.
   - `ts/`: TypeScript sources bundled by Hugo.
 - `exampleSite/`
   - Example Hugo site for local testing and previews.
@@ -61,10 +61,14 @@ For consumer sites, a single `hugo.yaml` is still valid. This repository uses `c
   - Shared head elements, CSS/JS includes, and CDN resources.
 - `layouts/partials/header.html` / `layouts/partials/footer.html`
   - Shared page chrome.
-- `assets/css/styles.scss`
-  - Main SCSS entry point.
+- `layouts/partials/styles.html`
+  - Builds Tailwind CSS from Hugo's rendered HTML stats and loads the compiled theme SCSS.
+- `assets/css/tailwind.css` / `assets/css/styles.scss`
+  - Tailwind theme tokens and global/widget SCSS entry point, respectively.
 - `assets/ts/color-module.ts`
   - Theme color mode behavior.
+- `assets/ts/ui.ts`
+  - Navigation drawer, language switcher, search dialog, and skill tooltips.
 - `assets/ts/algolia.ts`
   - Algolia search UI behavior.
 

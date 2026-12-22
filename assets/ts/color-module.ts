@@ -36,7 +36,7 @@ export const updateRadioButtons = (theme: Theme, root: Document = document): voi
 };
 
 export const setTheme = (theme: Theme, root: Document = document): void => {
-  root.documentElement.setAttribute("data-bs-theme", theme);
+  root.documentElement.setAttribute("data-theme", theme);
   updateRadioButtons(theme, root);
 };
 

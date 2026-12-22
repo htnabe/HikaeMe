@@ -1,8 +1,7 @@
-import instantsearch from "instantsearch.js";
-import { configure, hits, poweredBy, searchBox } from "instantsearch.js/es/widgets";
+import { configure, hits, instantsearch, poweredBy, searchBox } from "instantsearch.js";
 // @ts-ignore
 import params from "@params";
-import { algoliasearch, SearchClient } from "algoliasearch";
+import { algoliasearch, type SearchClient } from "algoliasearch";
 
 const algoliaClient: SearchClient = algoliasearch(params.appId, params.algoliaSearchApiKey);
 
@@ -43,9 +42,9 @@ search.addWidgets([
     showReset: true,
   }),
 
-  poweredBy({
-    container: "#powered-by-algolia",
-  }),
+  ...(["light", "dark"] as const).map((theme) =>
+    poweredBy({ container: `#powered-by-algolia-${theme}`, theme })
+  ),
 
   configure({
     hitsPerPage: 5,
@@ -59,12 +58,12 @@ search.addWidgets([
       },
       item: (hit, { html, components, sendEvent }) => {
         return html`
-          <div class="card w-100">
-            <div class="card-body">
+          <div class="search-hit">
+            <div>
               <h5>${components.Highlight({ hit, attribute: "title" })}</h5>
-              <p class="card-text d-flex justify-content-between">
+              <p class="search-hit-meta">
                 <time datetime="${hit.date}">
-                  <i class="bi bi-clock me-1"></i>
+                  <i class="bi bi-clock" aria-hidden="true"></i>
                   ${hit.date}
                 </time>
                 <a href="${hit.permalink}">${params.searchReadMore || "Read More >"}</a>

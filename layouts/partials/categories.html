@@ -1,18 +1,21 @@
 {{ with .Site.Taxonomies.categories }}
   <section class="sidebar mb-3">
-    <header class="px-2 pt-2 pb-3 m-auto text-start fw-bold">
+    <header class="mx-auto px-2 pt-2 pb-3 text-start font-bold">
       {{ T "sidebar.categories" }}
     </header>
-    <div class="container text-center">
-      <div class="row justify-content-center row-gap-1">
+    <div>
+      <div class="flex flex-wrap justify-center gap-1">
         {{ range $key, $value := first 10 .ByCount }}
-          <span class="col-auto g-2">
+          <span>
             {{ $taxonomyLink := printf "categories/%s/" (.Name | urlize) | relLangURL }}
             {{ with .Page }}
               {{ $taxonomyLink = .RelPermalink }}
             {{ end }}
-            <a class="btn bg-body link-opacity-75-hover" href="{{ $taxonomyLink }}">
-              <small class="text-capitalize fw-semibold text-body">
+            <a
+              class="block rounded-md bg-surface px-2 py-1 text-ink hover:bg-subtle"
+              href="{{ $taxonomyLink }}"
+            >
+              <small class="font-semibold capitalize">
                 <i class="bi bi-bookmark" aria-hidden="true"></i>
                 &nbsp;&nbsp;{{ .Name }}({{ $value.Count }})
               </small>

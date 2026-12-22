@@ -1,0 +1,69 @@
+@import "tailwindcss" source(none);
+@source "hugo_stats.json";
+
+@theme inline {
+  --color-canvas: var(--site-canvas);
+  --color-surface: var(--site-surface);
+  --color-subtle: var(--site-subtle);
+  --color-ink: var(--site-ink);
+  --color-muted: var(--site-muted);
+  --color-line: var(--site-line);
+  --color-accent: var(--site-accent);
+  --color-on-accent: var(--site-on-accent);
+  --color-warning: var(--site-warning);
+  --color-on-warning: var(--site-on-warning);
+}
+
+@theme {
+  --breakpoint-sm: 36rem;
+  --breakpoint-lg: 62rem;
+  --container-site: 75rem;
+}
+
+@layer base {
+  :root {
+    color-scheme: light;
+    --site-canvas: #f1f5f9;
+    --site-surface: #fff;
+    --site-subtle: #e2e8f0;
+    --site-ink: #1e293b;
+    --site-muted: #475569;
+    --site-line: #cbd5e1;
+    --site-link: #0f766e;
+    --site-accent: #1d4ed8;
+    --site-on-accent: #fff;
+    --site-warning: #fef3c7;
+    --site-on-warning: #78350f;
+  }
+
+  [data-theme="dark"] {
+    color-scheme: dark;
+    --site-canvas: #0f172a;
+    --site-surface: #1e293b;
+    --site-subtle: #334155;
+    --site-ink: #f1f5f9;
+    --site-muted: #cbd5e1;
+    --site-line: #475569;
+    --site-link: #5eead4;
+    --site-accent: #93c5fd;
+    --site-on-accent: #172554;
+    --site-warning: #422006;
+    --site-on-warning: #fde68a;
+  }
+
+  a {
+    color: var(--site-link);
+  }
+
+  button {
+    cursor: pointer;
+  }
+
+  dialog::backdrop {
+    background: rgb(0 0 0 / 55%);
+  }
+
+  html:has(dialog[open]) {
+    overflow: hidden;
+  }
+}

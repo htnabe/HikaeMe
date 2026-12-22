@@ -50,7 +50,6 @@
   href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/font/bootstrap-icons.min.css"
 />
 
-{{/* Color theme settings with Bootstrap */}}
 <script>
   (function () {
     var getStoredTheme = function () {
@@ -58,19 +57,18 @@
     };
     var getPreferredTheme = function () {
       var storedTheme = getStoredTheme();
-      if (storedTheme) {
+      if (storedTheme === "light" || storedTheme === "dark") {
         return storedTheme;
       }
       return window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
     };
     var theme = getPreferredTheme();
-    document.documentElement.setAttribute("data-bs-theme", theme);
+    document.documentElement.setAttribute("data-theme", theme);
   })();
 </script>
 
-{{/* Color theme settings with Bootstrap */}}
-{{ $tsCommonOpt := dict "minify" "true" }}
-{{ with resources.Get "ts/bootstrap.ts" | js.Build $tsCommonOpt }}
+{{ $tsCommonOpt := dict "minify" (not hugo.IsDevelopment) }}
+{{ with resources.Get "ts/ui.ts" | js.Build $tsCommonOpt }}
   <script defer type="text/javascript" src="{{ .RelPermalink }}"></script>
 {{ end }}
 {{ with resources.Get "ts/color-module.ts" | js.Build $tsCommonOpt }}
@@ -131,37 +129,4 @@
       hljs.initLineNumbersOnLoad(); // Initialize line numbers.
     });
   </script>
-{{ end }}
-
-
-<!-- load custom and main css files -->
-{{ $mainStyle := resources.Get "css/styles.scss" }}
-{{ $options := dict
-  "outputStyle"
-  "compressed"
-  "transpiler"
-  "dartsass"
-  "includePaths"
-  (slice "node_modules")
-}}
-
-{{ $files := slice $mainStyle }}
-{{ $custom := resources.Match "css/_custom.scss" }}
-{{ if gt (len $custom) 0 }}
-  {{ $files = $files | append (index $custom 0) }}
-{{ end }}
-
-{{ $result := $files | resources.Concat "css/bundle.css" | toCSS $options }}
-
-{{ if hugo.IsDevelopment }}
-  <link rel="stylesheet" href="{{ $result.RelPermalink }}" />
-{{ else }}
-  {{ with $result | postCSS | minify | fingerprint | resources.PostProcess }}
-    <link
-      rel="stylesheet"
-      href="{{ .RelPermalink }}"
-      integrity="{{ .Data.Integrity }}"
-      crossorigin="anonymous"
-    />
-  {{ end }}
 {{ end }}
